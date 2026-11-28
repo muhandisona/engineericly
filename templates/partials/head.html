@@ -16,3 +16,5 @@
     <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=3.8">
     <link rel="icon" type="image/png" href="{% static 'images/logo_circle.png' %}">
     <script src="{% static 'js/theme.js' %}?v=3.8" defer></script>
+    {% if static_site %}<!-- Cloudflare Web Analytics: cookieless page views, only on the published site -->
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c3165fad5cd24bf9a39e615b1a26eddd"}'></script>{% endif %}

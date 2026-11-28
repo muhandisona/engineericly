@@ -231,6 +231,11 @@ class BuildSiteTests(GalleryTestCase):
             for f in expected_files:
                 self.assertTrue(os.path.exists(os.path.join(out_dir, f)), f"Missing file: {f}")
 
+            # Every published page carries the Cloudflare Web Analytics beacon
+            for page in ['index.html', 'ig.html', 'tt.html', 'yt.html', 'about/index.html']:
+                with open(os.path.join(out_dir, page), encoding='utf-8') as fh:
+                    self.assertIn('static.cloudflareinsights.com/beacon.min.js', fh.read(), page)
+
             # 404.html must NOT exist
             self.assertFalse(os.path.exists(os.path.join(out_dir, '404.html')))
 
