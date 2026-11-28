@@ -1109,3 +1109,60 @@ button {
   line-height: 1.45;
   color: var(--promo-muted);
 }
+
+/* Attention: Patreon hearts beat, and a soft shine sweeps across the banner buttons in turn */
+@keyframes heartbeat {
+  0%, 36%, 100% { transform: scale(1); }
+  8% { transform: scale(1.28); }
+  16% { transform: scale(1); }
+  24% { transform: scale(1.18); }
+}
+
+.support-pill svg,
+.sheet-support-heart svg,
+.end-card-heart {
+  transform-origin: center;
+  animation: heartbeat 1.6s ease-in-out infinite;
+}
+
+@keyframes promo-shine {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  18%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+.promo-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.promo-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  transform: translateX(-120%) skewX(-20deg);
+  animation: promo-shine 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.promo:nth-child(1) .promo-cta::after { animation-delay: 1s; }
+.promo:nth-child(2) .promo-cta::after { animation-delay: 3s; }
+.promo:nth-child(3) .promo-cta::after { animation-delay: 5s; }
+.end-card .promo-cta::after { animation-delay: 2s; }
+
+.end-card .promo-cta {
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-pill svg,
+  .sheet-support-heart svg,
+  .end-card-heart,
+  .promo-cta::after {
+    animation: none;
+  }
+}
