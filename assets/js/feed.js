@@ -275,4 +275,27 @@
     }
     sheet.addEventListener('pointerup', endDrag);
     sheet.addEventListener('pointercancel', endDrag);
+
+    // ---------- Promo banners ----------
+
+    // eufyMake's Black Friday deal ends on 30 Nov (US Pacific); after that only the code stays.
+    if (Date.now() >= Date.UTC(2026, 11, 1, 8)) {
+        document.querySelectorAll('[data-promo-sale]').forEach(function (el) { el.remove(); });
+    }
+
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        var hint = btn.querySelector('[data-copy-hint]');
+        btn.addEventListener('click', function () {
+            var done = function () {
+                if (!hint) return;
+                hint.textContent = 'copied';
+                setTimeout(function () { hint.textContent = 'copy'; }, 1600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(btn.dataset.copy).then(done, done);
+            } else {
+                done();
+            }
+        });
+    });
 })();

@@ -1,4 +1,4 @@
-/* engineericly — link-in-bio grid */
+/* engineericly - link-in-bio grid */
 
 :root {
   --bg: #121412;
@@ -302,6 +302,114 @@ button {
   font-size: 15px;
   line-height: 1.45;
   color: var(--text-soft);
+}
+
+/* ---------- Promo banners (engineericly brand: black panel, green, one yellow number, Archivo) ---------- */
+
+.promos {
+  padding: 0 16px 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.promo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  background: #231f20;
+  border: 2px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  color: #ffffff;
+  font-family: "Archivo", var(--font-body);
+}
+
+.promo-body {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.promo-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #3db690;
+}
+
+.promo-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.promo-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.promo-hl {
+  color: #ffb600;
+  font-weight: 700;
+}
+
+.promo-code {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px dashed rgba(61, 182, 144, 0.7);
+  border-radius: 6px;
+  background: rgba(61, 182, 144, 0.1);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.promo-code:hover {
+  background: rgba(61, 182, 144, 0.2);
+}
+
+.promo-code-value {
+  font-weight: 700;
+  color: #ffb600;
+}
+
+.promo-code-hint {
+  font-size: 10px;
+  font-weight: 600;
+  color: #3db690;
+}
+
+.promo-cta {
+  flex-shrink: 0;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: #3db690;
+  color: #231f20;
+  font-family: "Archivo", var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.promo-cta:hover {
+  background: #52c9a2;
+}
+
+.promo-cta:active {
+  transform: scale(0.97);
 }
 
 /* ---------- Grid ---------- */
