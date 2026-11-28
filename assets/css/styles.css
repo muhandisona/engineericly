@@ -304,7 +304,48 @@ button {
   color: var(--text-soft);
 }
 
-/* ---------- Promo banners (engineericly brand: black panel, green, one yellow number, Archivo) ---------- */
+/* ---------- Promo banners (engineericly brand: black panel in dark mode, light card in light mode) ---------- */
+
+:root {
+  --promo-bg: #231f20;
+  --promo-border: rgba(255, 255, 255, 0.07);
+  --promo-shadow: none;
+  --promo-fg: #ffffff;
+  --promo-muted: rgba(255, 255, 255, 0.75);
+  --promo-label: #3db690;
+  --promo-hl-fg: #ffb600;
+  --promo-hl-bg: transparent;
+  --promo-code-bg: rgba(61, 182, 144, 0.1);
+  --promo-code-value: #ffb600;
+}
+
+/* Light card: white panel, dark text; the yellow becomes a pill so it stays readable on white */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --promo-bg: #ffffff;
+    --promo-border: #e2e5e1;
+    --promo-shadow: 0 1px 2px rgba(35, 31, 32, 0.06), 0 4px 14px rgba(35, 31, 32, 0.06);
+    --promo-fg: #231f20;
+    --promo-muted: #4f5652;
+    --promo-label: #1f8a68;
+    --promo-hl-fg: #231f20;
+    --promo-hl-bg: #ffb600;
+    --promo-code-bg: rgba(61, 182, 144, 0.12);
+    --promo-code-value: #231f20;
+  }
+}
+:root[data-theme="light"] {
+  --promo-bg: #ffffff;
+  --promo-border: #e2e5e1;
+  --promo-shadow: 0 1px 2px rgba(35, 31, 32, 0.06), 0 4px 14px rgba(35, 31, 32, 0.06);
+  --promo-fg: #231f20;
+  --promo-muted: #4f5652;
+  --promo-label: #1f8a68;
+  --promo-hl-fg: #231f20;
+  --promo-hl-bg: #ffb600;
+  --promo-code-bg: rgba(61, 182, 144, 0.12);
+  --promo-code-value: #231f20;
+}
 
 .promos {
   padding: 0 16px 16px;
@@ -317,11 +358,13 @@ button {
   align-items: center;
   gap: 12px;
   padding: 10px 10px 10px 14px;
-  background: #231f20;
-  border: 2px solid rgba(255, 255, 255, 0.07);
+  background: var(--promo-bg);
+  border: 2px solid var(--promo-border);
   border-radius: 14px;
-  color: #ffffff;
+  box-shadow: var(--promo-shadow);
+  color: var(--promo-fg);
   font-family: "Archivo", var(--font-body);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 .promo-body {
@@ -337,7 +380,7 @@ button {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #3db690;
+  color: var(--promo-label);
 }
 
 .promo-title {
@@ -350,12 +393,15 @@ button {
 .promo-text {
   margin: 0;
   font-size: 12px;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.45;
+  color: var(--promo-muted);
 }
 
 .promo-hl {
-  color: #ffb600;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--promo-hl-bg);
+  color: var(--promo-hl-fg);
   font-weight: 700;
 }
 
@@ -364,9 +410,9 @@ button {
   align-items: baseline;
   gap: 4px;
   padding: 1px 6px;
-  border: 1px dashed rgba(61, 182, 144, 0.7);
+  border: 1px dashed rgba(61, 182, 144, 0.8);
   border-radius: 6px;
-  background: rgba(61, 182, 144, 0.1);
+  background: var(--promo-code-bg);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -374,18 +420,18 @@ button {
 }
 
 .promo-code:hover {
-  background: rgba(61, 182, 144, 0.2);
+  background: rgba(61, 182, 144, 0.22);
 }
 
 .promo-code-value {
   font-weight: 700;
-  color: #ffb600;
+  color: var(--promo-code-value);
 }
 
 .promo-code-hint {
   font-size: 10px;
   font-weight: 600;
-  color: #3db690;
+  color: var(--promo-label);
 }
 
 .promo-cta {
