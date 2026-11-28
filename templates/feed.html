@@ -23,8 +23,7 @@
             <div class="profile-row">
                 <img class="avatar" src="{% static 'images/logo_circle.png' %}" alt="engineericly logo">
                 <div class="profile-name">
-                    <h1 class="wordmark">engineericly</h1>
-                    <span class="handle">@engineericly</span>
+                    <h1 class="wordmark">@engineericly</h1>
                 </div>
                 <div class="profile-actions">
                     <a href="{% url 'about' %}{% if platform %}?from={{ platform }}{% endif %}" class="text-link">About</a>
@@ -85,6 +84,6 @@
     {% else %}
     <script>window.GALLERY_API = "{% url 'api_gallery' %}";</script>
     {% endif %}
-    <script src="{% static 'js/feed.js' %}?v=3.6" defer></script>
+    <script src="{% static 'js/feed.js' %}?v=3.8" defer></script>
 </body>
 </html>

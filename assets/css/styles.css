@@ -1166,3 +1166,10 @@ button {
     animation: none;
   }
 }
+
+/* All banner buttons share one width so they line up down the right edge */
+.promo .promo-cta {
+  width: 96px;
+  justify-content: center;
+  padding: 0 8px;
+}
