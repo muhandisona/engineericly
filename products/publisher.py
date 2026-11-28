@@ -30,6 +30,16 @@ def _record(**fields):
     PublishState.objects.filter(pk=1).update(**fields)
 
 
+def request_publish_now():
+    """Mark the site as needing an immediate publish (skipping debounce)."""
+    debounce = getattr(settings, 'PUBLISH_DEBOUNCE_SECONDS', 10)
+    state = PublishState.get()
+    state.needs_publish = True
+    state.changed_at = timezone.now() - timedelta(seconds=max(60, debounce + 1))
+    state.save()
+    return state
+
+
 def publish():
     """Build the static site and deploy to Cloudflare Pages via wrangler."""
     state = PublishState.get()

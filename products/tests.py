@@ -529,3 +529,203 @@ class PublisherCommandTests(GalleryTestCase):
         call_command('publish')
         state = PublishState.get()
         self.assertEqual(state.last_status, 'ok')
+
+
+@override_settings(AGENT_API_TOKEN='test-agent-token')
+class AgentApiTests(GalleryTestCase):
+    AUTH_HEADERS = {'HTTP_AUTHORIZATION': 'Bearer test-agent-token'}
+
+    def _image(self, name='cover.png', content=b'pngbytes', content_type='image/png'):
+        return SimpleUploadedFile(name, content, content_type=content_type)
+
+    @override_settings(AGENT_API_TOKEN='')
+    def test_disabled_when_token_empty(self):
+        for method, url in (
+            ('get', reverse('agent_posts')),
+            ('post', reverse('agent_posts')),
+            ('get', reverse('agent_post_detail', args=[1])),
+            ('get', reverse('agent_publish')),
+            ('post', reverse('agent_publish')),
+        ):
+            response = getattr(self.client, method)(url, **self.AUTH_HEADERS)
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json(), {'error': 'agent API is disabled'})
+
+    def test_requires_valid_bearer_token(self):
+        url = reverse('agent_posts')
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.assertEqual(
+            self.client.get(url, HTTP_AUTHORIZATION='Bearer wrong-token').status_code,
+            401,
+        )
+        self.assertEqual(
+            self.client.get(url, HTTP_AUTHORIZATION='Basic dGVzdA==').status_code,
+            401,
+        )
+
+    def test_list_posts_ordering_and_shape(self):
+        p1 = self.make_post('First', order=1.0)
+        p2 = self.make_post('Pinned', order=0.5, is_pinned=True)
+        future = self.make_post('Scheduled', order=2.0, published_at=timezone.now() + timedelta(days=1))
+
+        response = self.client.get(reverse('agent_posts'), **self.AUTH_HEADERS)
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['count'], 3)
+        self.assertEqual([item['id'] for item in data['items']], [p2.id, future.id, p1.id])
+
+        first_item = data['items'][0]
+        self.assertEqual(first_item['title'], 'Pinned')
+        self.assertTrue(first_item['is_pinned'])
+        self.assertTrue(first_item['live'])
+        self.assertTrue(first_item['image_url'].startswith('http://testserver/media/'))
+        for key in (
+            'id', 'title', 'link', 'show_for_instagram', 'show_for_tiktok',
+            'show_for_youtube', 'is_pinned', 'order', 'published_at',
+            'created_at', 'updated_at', 'image_url', 'live',
+        ):
+            self.assertIn(key, first_item)
+
+        scheduled_item = data['items'][1]
+        self.assertFalse(scheduled_item['live'])
+
+    def test_create_post_with_image_and_signals(self):
+        state = PublishState.get()
+        state.needs_publish = False
+        state.changed_at = None
+        state.save()
+
+        response = self.client.post(
+            reverse('agent_posts'),
+            data={
+                'title': 'New Model',
+                'link': 'https://makerworld.com/en/models/42',
+                'image': self._image('model.webp', content_type='image/webp'),
+                'show_for_tiktok': 'false',
+                'is_pinned': '1',
+                'order': '12.5',
+                'published_at': '2026-06-01T12:00:00',
+            },
+            **self.AUTH_HEADERS,
+        )
+        self.assertEqual(response.status_code, 201)
+        payload = response.json()
+        self.assertEqual(payload['title'], 'New Model')
+        self.assertTrue(payload['show_for_instagram'])
+        self.assertFalse(payload['show_for_tiktok'])
+        self.assertTrue(payload['show_for_youtube'])
+        self.assertTrue(payload['is_pinned'])
+        self.assertEqual(payload['order'], 12.5)
+        self.assertIn('+05:00', payload['published_at'])
+
+        state.refresh_from_db()
+        self.assertTrue(state.needs_publish)
+        self.assertIsNotNone(state.changed_at)
+
+    def test_create_validation_errors(self):
+        url = reverse('agent_posts')
+
+        # Bad extension
+        res = self.client.post(
+            url,
+            data={'title': 'Bad Ext', 'link': 'https://example.com', 'image': self._image('doc.pdf')},
+            **self.AUTH_HEADERS,
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('image', res.json()['error'])
+
+        # Missing title
+        res = self.client.post(
+            url,
+            data={'link': 'https://example.com', 'image': self._image('ok.png')},
+            **self.AUTH_HEADERS,
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('title', res.json()['error'])
+
+        # Bad link
+        res = self.client.post(
+            url,
+            data={'title': 'Bad Link', 'link': 'ftp://example.com/file', 'image': self._image('ok.png')},
+            **self.AUTH_HEADERS,
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('link', res.json()['error'])
+
+    def test_get_post_detail_and_404(self):
+        post = self.make_post('Single')
+        ok_res = self.client.get(reverse('agent_post_detail', args=[post.id]), **self.AUTH_HEADERS)
+        self.assertEqual(ok_res.status_code, 200)
+        self.assertEqual(ok_res.json()['id'], post.id)
+
+        missing_res = self.client.get(reverse('agent_post_detail', args=[99999]), **self.AUTH_HEADERS)
+        self.assertEqual(missing_res.status_code, 404)
+
+    def test_update_fields_and_replace_image_removes_old_file(self):
+        post = self.make_post('Original')
+        old_path = post.file.path
+        self.assertTrue(os.path.exists(old_path))
+
+        res = self.client.post(
+            reverse('agent_post_detail', args=[post.id]),
+            data={
+                'title': 'Updated Title',
+                'show_for_youtube': 'false',
+                'published_at': '',
+                'image': self._image('replacement.jpg', b'newjpg', 'image/jpeg'),
+            },
+            **self.AUTH_HEADERS,
+        )
+        self.assertEqual(res.status_code, 200)
+        payload = res.json()
+        self.assertEqual(payload['title'], 'Updated Title')
+        self.assertFalse(payload['show_for_youtube'])
+        self.assertIsNotNone(payload['published_at'])
+
+        post.refresh_from_db()
+        self.assertFalse(os.path.exists(old_path))
+        self.assertTrue(os.path.exists(post.file.path))
+
+    def test_patch_json(self):
+        post = self.make_post('Before Patch')
+        res = self.client.patch(
+            reverse('agent_post_detail', args=[post.id]),
+            data=json.dumps({'title': 'After Patch', 'is_pinned': True, 'order': 99.0}),
+            content_type='application/json',
+            **self.AUTH_HEADERS,
+        )
+        self.assertEqual(res.status_code, 200)
+        payload = res.json()
+        self.assertEqual(payload['title'], 'After Patch')
+        self.assertTrue(payload['is_pinned'])
+        self.assertEqual(payload['order'], 99.0)
+
+    def test_delete_removes_file(self):
+        post = self.make_post('To Delete')
+        file_path = post.file.path
+        self.assertTrue(os.path.exists(file_path))
+
+        res = self.client.delete(reverse('agent_post_detail', args=[post.id]), **self.AUTH_HEADERS)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json(), {'deleted': post.id})
+        self.assertFalse(PostLink.objects.filter(pk=post.id).exists())
+        self.assertFalse(os.path.exists(file_path))
+
+    def test_publish_get_and_post(self):
+        state = PublishState.get()
+        state.needs_publish = False
+        state.last_status = 'error'
+        state.last_error = 'x' * 700
+        state.save()
+
+        get_res = self.client.get(reverse('agent_publish'), **self.AUTH_HEADERS)
+        self.assertEqual(get_res.status_code, 200)
+        get_data = get_res.json()
+        self.assertFalse(get_data['needs_publish'])
+        self.assertEqual(len(get_data['last_error']), 500)
+        self.assertIn('public_site_url', get_data)
+
+        post_res = self.client.post(reverse('agent_publish'), **self.AUTH_HEADERS)
+        self.assertEqual(post_res.status_code, 202)
+        self.assertTrue(post_res.json()['needs_publish'])
+        self.assertTrue(is_due(timezone.now()))

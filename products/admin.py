@@ -1,13 +1,11 @@
-from datetime import timedelta
-
 from django.contrib import admin, messages
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.utils import timezone
 from unfold.admin import ModelAdmin
 from unfold.decorators import action, display
 
 from products.models import PostLink, PublishState
+from products.publisher import request_publish_now
 from products.widgets import CustomUnfoldAdminImageFieldWidget
 
 
@@ -59,10 +57,7 @@ class PostLinkAdmin(ModelAdmin):
 
     @action(description="Publish now")
     def publish_now(self, request):
-        state = PublishState.get()
-        state.needs_publish = True
-        state.changed_at = timezone.now() - timedelta(seconds=60)
-        state.save()
+        request_publish_now()
         messages.success(request, "Publishing - the site updates in about a minute.")
         return redirect(reverse("admin:products_postlink_changelist"))
 
