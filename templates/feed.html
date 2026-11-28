@@ -31,6 +31,10 @@
                     {% include "partials/theme_toggle.html" %}
                 </div>
             </div>
+            <a href="https://www.patreon.com/cw/engineericly" class="support-pill" target="_blank" rel="noopener">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6h2c.7-1.4 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"></path></svg>
+                Support on Patreon
+            </a>
             <p class="tagline">Tap the post you watched to get the model.</p>
         </header>
 
@@ -40,6 +44,14 @@
         <div class="grid" id="grid" aria-live="polite"></div>
         <div class="feed-status" id="status" hidden></div>
         <div class="sentinel" id="sentinel"></div>
+
+        <section class="promos end-card-wrap" aria-label="Support">
+            <div class="end-card">
+                <h2 class="end-card-title">You reached the end</h2>
+                <p class="end-card-text">Every model here is free. Patreon is how the next ones get built.</p>
+                <a href="https://www.patreon.com/cw/engineericly" class="promo-cta" target="_blank" rel="noopener">Support on Patreon</a>
+            </div>
+        </section>
 
         {% include "partials/footer.html" %}
     </main>
@@ -59,6 +71,11 @@
                 Get the model
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
             </a>
+            <a href="https://www.patreon.com/cw/engineericly" class="sheet-support" id="sheet-support" target="_blank" rel="noopener">
+                <span class="sheet-support-heart"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6h2c.7-1.4 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"></path></svg></span>
+                <span class="sheet-support-text">The file is free. If it helped, <strong>back the next build on Patreon</strong></span>
+                <span class="sheet-support-arrow" aria-hidden="true">&rsaquo;</span>
+            </a>
         </div>
     </div>
 
@@ -68,6 +85,6 @@
     {% else %}
     <script>window.GALLERY_API = "{% url 'api_gallery' %}";</script>
     {% endif %}
-    <script src="{% static 'js/feed.js' %}?v=3.4" defer></script>
+    <script src="{% static 'js/feed.js' %}?v=3.5" defer></script>
 </body>
 </html>

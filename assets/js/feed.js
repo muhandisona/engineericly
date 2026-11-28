@@ -240,9 +240,10 @@
         if (e.key === 'Escape') {
             closeSheet();
         } else if (e.key === 'Tab') {
-            // Only the link is focusable inside the sheet, so keep focus on it.
+            // Keep focus inside the sheet: cycle between its two links.
             e.preventDefault();
-            sheetCta.focus();
+            var support = document.getElementById('sheet-support');
+            (document.activeElement === sheetCta ? support : sheetCta).focus();
         }
     });
 
